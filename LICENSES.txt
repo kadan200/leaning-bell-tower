@@ -1,4 +1,4 @@
-three.js (bundled in app.js)
+three.js (bundled in tower.js)
 
 The MIT License
 

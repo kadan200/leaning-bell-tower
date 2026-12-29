@@ -8,7 +8,7 @@
 <link rel="icon" href="icon.png">
 <style>
 @font-face{font-family:Zen;src:url(fonts/zen-kaku-gothic-new-subset.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Quattro;src:url(fonts/quattrocento-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Quattro;src:url(fonts/quattrocento-subset.woff2) format("woff2");font-display:swap}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#efe6cf;color:#4b3527;font-family:Zen,"Hiragino Sans",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 #stage{position:fixed;inset:0;touch-action:none;outline:none;cursor:grab}#stage:active{cursor:grabbing}#stage:focus-visible{outline:2px solid #2f5d57;outline-offset:-6px}#stage canvas{display:block;position:absolute;inset:0}
 #msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:15px}#msg:empty{display:none}
@@ -25,12 +25,17 @@ h1{margin:0;font-size:clamp(19px,1.1rem + .7vw,26px);font-weight:400;line-height
 <p id="hint">指で回せます</p>
 <script>
 (()=>{
-const F=[["trees.js", 294065, "0fccf5cd"], ["paint.js", 723713, "749baf8b"], ["grass.js", 847771, "319c99e7"], ["dab.js", 266421, "e130a613"], ["herb.js", 513326, "499ba692"], ["app.js", 735629, "4d8a7c43"]],all=F.reduce((a,f)=>a+f[1],0),load=document.getElementById('load'),pc=document.getElementById('pc'),wall=document.getElementById('wall'),B=[];
+const F=[[["tower.js",728639,"2e8c134e"]],[["trees.bin",49319,"0e2e1034"]],[["sheet.avif",99142,"2b50d289"],["sheet.webp",147900,"134d67f9"]],[["plaster.avif",13154,"7ab5d16c"],["plaster.webp",16542,"783b7339"]],[["grass.avif",258246,"71638bd6"],["grass.webp",357568,"7d281820"]],[["dab.avif",96734,"4665c869"],["dab.webp",136500,"f6e7e323"]],[["herb.avif",174602,"389cebb6"],["herb.webp",251300,"41608fe7"]]],TH={"beech":{"h":2.470813274383545,"N":379,"v":[0,3075],"f":[6152,5106],"p":[16364,1137],"n":[18640,1137],"d":[19780,1137],"s":[20920,758],"e":[22436,758],"c":[23196,1137]},"cedar":{"h":3.313857316970825,"N":409,"v":[24336,1497],"f":[27332,2322],"p":[31976,1227],"n":[34432,1227],"d":[35660,1227],"s":[36888,818],"e":[38524,818],"c":[39344,1227]},"willow":{"h":2.9768545627593994,"N":201,"v":[40572,798],"f":[42168,1461],"p":[45092,603],"n":[46300,603],"d":[46904,603],"s":[47508,402],"e":[48312,402],"c":[48716,603]}},load=document.getElementById('load'),pc=document.getElementById('pc'),wall=document.getElementById('wall'),B=[];
 // four courses of brick, laid from the ground up
 for(let y=0;y<4;y++)for(let x=0;x<(y%2?6:5);x++){const b=document.createElement('i');if(y%2&&(x===0||x===5))b.className='h';b.style.setProperty('--c',[2,9,16].includes(B.length)?'#b5472b':['#c9bd9c','#b9b9a4','#d6c8a4','#aab09a'][(x*3+y*5)%4]);wall.append(b);B.push(b)}
 let top=0; window.progress=p=>{p=Math.max(top,Math.min(1,p));top=p;const n=Math.round(p*100);pc.textContent=n+'%';load.setAttribute('aria-valuenow',n);B.forEach((b,i)=>p*B.length>=i+.5&&b.classList.add('on'))};
-let got=0;const grab=async([n,z,v])=>{const r=await fetch(n+'?v='+v);if(!r.ok)throw Error(n);if(!r.body)return r.text().then(t=>{got+=z;progress(.8*got/all);return t});const d=new TextDecoder(),R=r.body.getReader();let t='';for(;;){const{done,value}=await R.read();if(done)break;got+=value.length;progress(.8*got/all);t+=d.decode(value,{stream:true})}return t+d.decode()};
-Promise.all(F.map(grab)).then(T=>T.forEach((t,i)=>{const s=document.createElement('script');if(i===F.length-1)s.type='module';s.textContent=t;document.body.append(s)})).catch(()=>{document.getElementById('msg').textContent='読み込めませんでした。もう一度開いてください。'});
+// new browsers get the smaller pictures ; a tiny one is tried first to find out
+const avif=new Promise(k=>{const i=new Image();i.onload=()=>k(i.width===1);i.onerror=()=>k(false);i.src='data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAQAAAAEAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKW1kYXQSAAoIGAAGiAhoNCAyExxHh4Xd0000wsAAAJA1jjx+iFA='});
+let got=0,all=1;const grab=async([n,z,v])=>{const r=await fetch(n+'?v='+v);if(!r.ok)throw Error(n);if(!r.body){const b=await r.arrayBuffer();got+=z;progress(.86*got/all);return b}const R=r.body.getReader(),L=[];for(;;){const{done,value}=await R.read();if(done)break;got+=value.length;progress(.86*got/all);L.push(value)}return new Blob(L).arrayBuffer()};
+avif.then(ok=>{const P=F.map(f=>f[ok||!f[1]?0:1]);all=P.reduce((a,f)=>a+f[1],0);return Promise.all(P.map(grab)).then(([app,bin,...im])=>{
+const url=im.map((b,i)=>URL.createObjectURL(new Blob([b],{type:ok?'image/avif':'image/webp'})));window.PAINT={sheet:url[0],plaster:url[1]};window.GRASS=url[2];window.DAB=url[3];window.HERB=url[4];
+window.TREES={};for(const n in TH){const t=TH[n],g=(T,k)=>new T(bin,...t[k]),A=(T,k,s)=>Array.from(g(T,k),x=>x/s),s=g(Int16Array,'s'),e=g(Uint8Array,'e'),S=[];for(let i=0;i<t.N;i++)S.push(s[i*2]/2e4,s[i*2+1]/2e4,e[i*2]/100,e[i*2+1]/10);TREES[n]={v:g(Int16Array,'v'),f:g(Uint16Array,'f'),leaf:0,h:t.h,crown:{p:A(Int16Array,'p',7e3),n:A(Int8Array,'n',127),d:A(Int8Array,'d',127),s:S,c:Array.from(g(Uint8Array,'c'),x=>(x/255)**2)}}}
+const s=document.createElement('script');s.type='module';s.textContent=new TextDecoder().decode(app);document.body.append(s)})}).catch(()=>{document.getElementById('msg').textContent='読み込めませんでした。もう一度開いてください。'});
 })();
 </script>
 </body></html>
