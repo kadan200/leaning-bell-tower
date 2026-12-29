@@ -25,7 +25,7 @@ h1{margin:0;font-size:clamp(19px,1.1rem + .7vw,26px);font-weight:400;line-height
 <p id="hint">指で回せます</p>
 <script>
 (()=>{
-const F=[["trees.js", 294065, "0fccf5cd"], ["paint.js", 723713, "749baf8b"], ["grass.js", 847771, "319c99e7"], ["dab.js", 266421, "e130a613"], ["herb.js", 513326, "499ba692"], ["app.js", 727496, "b81e6fe3"]],all=F.reduce((a,f)=>a+f[1],0),load=document.getElementById('load'),pc=document.getElementById('pc'),wall=document.getElementById('wall'),B=[];
+const F=[["trees.js", 294065, "0fccf5cd"], ["paint.js", 723713, "749baf8b"], ["grass.js", 847771, "319c99e7"], ["dab.js", 266421, "e130a613"], ["herb.js", 513326, "499ba692"], ["app.js", 737579, "e760d2ff"]],all=F.reduce((a,f)=>a+f[1],0),load=document.getElementById('load'),pc=document.getElementById('pc'),wall=document.getElementById('wall'),B=[];
 // four courses of brick, laid from the ground up
 for(let y=0;y<4;y++)for(let x=0;x<(y%2?6:5);x++){const b=document.createElement('i');if(y%2&&(x===0||x===5))b.className='h';b.style.setProperty('--c',[2,9,16].includes(B.length)?'#b5472b':['#c9bd9c','#b9b9a4','#d6c8a4','#aab09a'][(x*3+y*5)%4]);wall.append(b);B.push(b)}
 let top=0; window.progress=p=>{p=Math.max(top,Math.min(1,p));top=p;const n=Math.round(p*100);pc.textContent=n+'%';load.setAttribute('aria-valuenow',n);B.forEach((b,i)=>p*B.length>=i+.5&&b.classList.add('on'))};
